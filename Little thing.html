@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>...</title>
+    <style>
+        @font-face {
+            font-family: 'Roco';
+            src: url('sonic-roco.otf') format('opentype');
+            font-weight: normal;
+            font-style: normal;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            background-color: #000;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Roco', 'Courier New', monospace;
+        }
+        
+        .container {
+            height: 100vh;
+            overflow-y: scroll;
+            scrollbar-width: none;
+        }
+        
+        .container::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .texto {
+            color: #ff0000;
+            font-size: 32px;
+            line-height: 2.5;
+            text-align: center;
+            padding: 30px 0;
+            text-shadow: 0 0 15px #ff0000, 0 0 30px #ff0000, 0 0 60px #ff0000;
+            animation: piscar 0.6s infinite alternate;
+        }
+        
+        .texto .god {
+            color: #ff0000;
+            text-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000, 0 0 80px #ff0000;
+        }
+        
+        @keyframes piscar {
+            0% { opacity: 1; }
+            100% { opacity: 0.3; }
+        }
+        
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                0deg,
+                rgba(0,0,0,0.4) 0px,
+                rgba(0,0,0,0.4) 2px,
+                transparent 2px,
+                transparent 5px
+            );
+            pointer-events: none;
+            z-index: 999;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.8) 100%);
+            pointer-events: none;
+            z-index: 998;
+        }
+        
+        
+        .play-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: transparent;
+            color: #ff0000;
+            border: 2px solid #ff0000;
+            padding: 15px 40px;
+            font-family: 'Roco', monospace;
+            font-size: 20px;
+            cursor: pointer;
+            text-shadow: 0 0 10px #ff0000;
+            box-shadow: 0 0 20px rgba(255,0,0,0.3);
+            z-index: 1000;
+            transition: all 0.3s;
+            animation: piscarBtn 0.8s infinite alternate;
+        }
+        
+        .play-btn:hover {
+            background: #ff0000;
+            color: #000;
+            box-shadow: 0 0 40px rgba(255,0,0,0.8);
+        }
+        
+        @keyframes piscarBtn {
+            0% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="scrollContainer">
+        <div class="texto" id="conteudo"></div>
+    </div>
+
+   
+    <audio id="musica" loop>
+        <source src="musica.mp3" type="audio/mpeg">
+        <!-- Se tiver em OGG também -->
+        <source src="musica.ogg" type="audio/ogg">
+    </audio>
+
+    
+    <button class="play-btn" id="playBtn">▶ HEAR</button>
+
+    <script>
+        
+        const texto = "I'm <span class='god'>GOD</span>";
+        const container = document.getElementById('conteudo');
+        const scrollDiv = document.getElementById('scrollContainer');
+
+        let repetido = '';
+        const linhas = 500;
+
+        for (let i = 0; i < linhas; i++) {
+            let resto = i % 4;
+            let espacos = 0;
+
+            if (resto === 0) espacos = 0;
+            else if (resto === 1) espacos = 1;
+            else if (resto === 2) espacos = 2;
+            else if (resto === 3) espacos = 1;
+
+            let linha = '&nbsp;'.repeat(espacos) + texto + '<br>';
+            repetido += linha;
+        }
+
+        container.innerHTML = repetido;
+
+        
+        let velocidade = 2;
+
+        function rolarInfinito() {
+            if (scrollDiv.scrollTop + scrollDiv.clientHeight >= scrollDiv.scrollHeight - 5) {
+                scrollDiv.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            } else {
+                scrollDiv.scrollBy({
+                    top: velocidade,
+                    behavior: 'auto'
+                });
+            }
+        }
+
+        setInterval(rolarInfinito, 30);
+
+        
+        setInterval(() => {
+            const linhasElementos = document.querySelectorAll('.texto');
+            linhasElementos.forEach(el => {
+                if (Math.random() < 0.03) {
+                    el.style.transform = `translateX(${(Math.random() - 0.5) * 20}px)`;
+                    el.style.color = Math.random() < 0.5 ? '#ff0000' : '#ff4444';
+                    setTimeout(() => {
+                        el.style.transform = 'translateX(0)';
+                        el.style.color = '#ff0000';
+                    }, 80);
+                }
+            });
+        }, 1000);
+
+        
+        setInterval(() => {
+            velocidade = 1 + Math.random() * 3;
+        }, 5000);
+
+        
+        const audio = document.getElementById('musica');
+        const playBtn = document.getElementById('playBtn');
+
+        playBtn.addEventListener('click', function() {
+            audio.play().then(() => {
+                // Esconde o botão depois que a música começar
+                playBtn.style.display = 'none';
+            }).catch((erro) => {
+                console.log('Erro ao tocar música:', erro);
+                alert('Clique novamente para ativar o som!');
+            });
+        });
+
+        // Tenta tocar automaticamente ao clicar em qualquer lugar
+        document.addEventListener('click', function() {
+            if (audio.paused) {
+                audio.play().catch(() => {});
+            }
+        }, { once: true });
+    </script>
+</body>
+</html>
